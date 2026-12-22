@@ -1,0 +1,21 @@
+{
+  "sallimmang": 5,
+  "types": [
+    {
+      "key": "person",
+      "label": "Person",
+      "fields": [
+        { "key": "name", "label": "Name", "kind": "text", "required": true, "removed": false }
+      ]
+    },
+    {
+      "key": "tool",
+      "label": "Tool",
+      "fields": [
+        { "key": "name", "label": "Name", "kind": "text", "required": true, "removed": false },
+        { "key": "borrowed_by", "label": "Borrowed by", "kind": "reference", "required": false, "removed": false, "target": "person" },
+        { "key": "since", "label": "Since", "kind": "date", "required": false, "removed": false }
+      ]
+    }
+  ]
+}
