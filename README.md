@@ -54,7 +54,7 @@ Open <http://127.0.0.1:4000>, say who you are, take something.
 | `SALLIMMANG_TOKEN` | doesn't start | A read and write token from your sallimmang. |
 | `SALLIMMANG_URL` | `http://127.0.0.1:3000` | Where your sallimmang is. |
 | `PORT` | `4000` | The port it listens on. |
-| `DUREBAK_HOST` | `127.0.0.1` | Who can reach it. As it is, only this machine. `0.0.0.0` is every machine that can reach yours, and then everybody there can take and bring back. |
+| `DUREBAK_HOST` | `127.0.0.1` | Who can reach it. As it is, only this machine. `0.0.0.0` is every machine that can reach yours, and then everybody there can take any tool, and bring back any tool, also one somebody else took. |
 
 The token can read and change everything in that sallimmang, not only the tools. It stays on the server and never gets to
 the browser, but don't leave it lying around.
