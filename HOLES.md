@@ -11,6 +11,8 @@ Found the difference by looking at an answer, the README doesn't say it.
 
 **2. The token opens everything.** This needs to read two types and change two fields of one. It gets to read, change and delete all there is.
 *Cost: a paragraph of warning in the README. Nothing I can do about it here.*
+Half closed by [sallimmang#95](https://github.com/geumul/sallimmang/issues/95): a token now opens only the types ticked,
+here **Person** and **Tool**. Inside those two it can still change any field and delete.
 
 **3. "The fields an app fills in" is not a thing.** Whoever adds a drill in the admin gets asked **Borrowed by** and **Since** too, right
 under the name. Pick somebody there and the shelf believes it.
