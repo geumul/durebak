@@ -58,7 +58,7 @@ Open <http://127.0.0.1:4000>, say who you are, take something.
 | `DUREBAK_HOST` | `127.0.0.1` | Who can reach it. As it is, only this machine. `0.0.0.0` is every machine that can reach yours, and then everybody there can take any tool, and bring back any tool, also one somebody else took. |
 
 The token can read, change and delete people and tools, and nothing of your other types. It stays on the server and never
-gets to the browser, but don't leave it lying around. A token that says `every type` on sallimmang's **Tokens** page was
+gets to the browser, but don't leave it lying around. A token that says `every type, also ones added later` on sallimmang's **Tokens** page was
 made before you could tick types: make a new one as in step 5, then delete the old one.
 
 "Since" is the day it was on the machine durebak runs on.
