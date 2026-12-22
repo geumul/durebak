@@ -45,9 +45,11 @@ export function buildApp({ sallimmang, today = localDay, log = console.error }: 
       const form = await formOf(request);
       const id = form.get('tool') ?? '';
       const version = Number(form.get('version'));
-      const { people, me, tools } = await shelfFor(request);
-      if (!me) return send(response, 422, whoPage(people, undefined, { refused: true, text: 'Say who you are first, then press it again.' }));
       const taking = asked === 'POST /take';
+      const { people, me, tools } = await shelfFor(request).catch((error: unknown) => {
+        throw new NothingSent(taking ? 'Not taken' : 'Not brought back', { cause: error });
+      });
+      if (!me) return send(response, 422, whoPage(people, undefined, { refused: true, text: 'Say who you are first, then press it again.' }));
       // Not on the shelf we just read: no need to ask, and an id somebody made up never gets sent.
       const saved: Saved = !tools.some((tool) => tool.id === id)
         ? { ok: false, why: 'gone', message: '' }
@@ -55,6 +57,9 @@ export function buildApp({ sallimmang, today = localDay, log = console.error }: 
           ? await sallimmang.take(id, version, me.id, today())
           : await sallimmang.bringBack(id, version);
       if (saved.ok) return seeOther(response, `/?now=${id}`);
+
+      // Whoever runs this has to know, the page can only say to tell them.
+      if (saved.why === 'not allowed') log(`sallimmang doesn't let this token change anything: ${saved.message}`);
 
       // Refused. Look again and say how it is now, not only that it didn't work.
       const shelf = await shelfFor(request);
@@ -70,6 +75,7 @@ export function buildApp({ sallimmang, today = localDay, log = console.error }: 
   function whyNot(saved: Exclude<Saved, { ok: true }>, tool: Tool | undefined, taking: boolean, shelf: Shelf): string {
     const nothing = taking ? 'Not taken' : 'Not brought back';
     if (!tool) return `${nothing}: it isn't on the shelf any more. Somebody removed it in sallimmang.`;
+    if (saved.why === 'not allowed') return `${nothing}: the shelf isn't allowed to change anything. Tell whoever runs it.`;
     if (saved.why === 'refused') return `${nothing}: ${saved.message}`;
     const now = whereItIs(tool, shelf, today());
     if (tool.borrowedBy !== null && taking) return `${nothing}: somebody was faster. ${tool.name}: ${now}.`;
@@ -88,14 +94,18 @@ export function buildApp({ sallimmang, today = localDay, log = console.error }: 
   return createServer((request, response) => {
     handle(request, response).catch((error: unknown) => {
       if (error instanceof TooBig) return send(response, 413, lostPage());
-      log(error instanceof Unusable ? error.message : String(error instanceof Error ? error.stack : error));
+      const cause = error instanceof NothingSent ? error.cause : error;
+      log(cause instanceof Unusable ? cause.message : String(cause instanceof Error ? cause.stack : cause));
       const saving = request.method === 'POST' && request.url !== '/who';
-      return send(response, error instanceof Unusable ? 502 : 500, brokenPage(saving));
+      return send(response, cause instanceof Unusable ? 502 : 500, brokenPage(error instanceof NothingSent ? error.message : saving));
     });
   });
 }
 
 class TooBig extends Error {}
+
+// It broke before we asked for the change, so the page can say it didn't happen. The message is what didn't.
+class NothingSent extends Error {}
 
 async function formOf(request: IncomingMessage): Promise<URLSearchParams> {
   const parts: Buffer[] = [];

@@ -6,7 +6,7 @@ A shelf for tools people share: what's there, who has the rest and since when. O
 and the people live in [sallimmang](https://github.com/geumul/sallimmang), so that's where you add them.
 
 It's for a place where people trust each other. There's no password: whoever can open the page picks a name and can take
-things under it.
+things under it. They can also bring back what somebody else has.
 
 ## Quickstart
 
@@ -23,8 +23,8 @@ cd durebak
 Nothing to install, it only needs the Node you already have.
 
 **3. Load the types.** Open <http://127.0.0.1:3000/admin>, log in, choose **Load types from a file**, pick `types.json` from the
-`durebak` folder and press **Load**. You now have a Person and a Tool. If that sallimmang had a `person` or `tool` before,
-read what it says it will change first.
+`durebak` folder, press **See what it changes**, then **Load**. You now have a Person and a Tool. If that sallimmang had a
+`person` or `tool` before, read what it says it will change before you press **Load**.
 
 **4. Add who and what.** Choose **Person**, **Add an entry**, and add everybody. Then the same under **Tool**, just the name.
 Leave **Borrowed by** and **Since** alone, the shelf fills those in.

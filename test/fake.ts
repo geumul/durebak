@@ -11,7 +11,7 @@ type Entry = { id: string; version: number; data: Record<string, unknown> };
 
 export async function setUp(t: TestContext, options: { pageSize?: number } = {}) {
   const store: Record<string, Entry[]> = { person: [], tool: [] };
-  const state = { status: 0, requests: [] as string[], beforePatch: () => {} };
+  const state = { status: 0, patchStatus: 0, requests: [] as string[], beforePatch: () => {} };
   const fake = createServer(async (request, response) => {
     const url = new URL(request.url!, 'http://x');
     const answer = (status: number, body: unknown) => response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
@@ -25,6 +25,7 @@ export async function setUp(t: TestContext, options: { pageSize?: number } = {})
       const all = store[type!]!;
       return answer(200, { entries: all.slice(from, from + size), next: from + size < all.length ? String(from + size) : null });
     }
+    if (state.patchStatus) return answer(state.patchStatus, { error: { message: 'Broken.', fields: [] } });
     let body = '';
     for await (const part of request) body += part;
     const sent = JSON.parse(body) as Entry;

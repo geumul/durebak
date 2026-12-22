@@ -109,13 +109,16 @@ ${
   );
 }
 
-export function brokenPage(wasSaving: boolean): string {
+// `saving`: a change was on its way and we don't know if it got there. A string is what we know didn't happen, like "Not taken".
+export function brokenPage(saving: boolean | string): string {
   return page(
     "Can't get the shelf",
     html`<h1>Can't get the shelf</h1>
 ${noteBox({
   refused: true,
-  text: wasSaving
+  text: typeof saving === 'string'
+    ? `${saving}: something went wrong where the shelf is kept. Try again in a minute. If it stays like this, tell whoever runs the shelf.`
+    : saving
     ? "Something went wrong where the shelf is kept, so we don't know if that went through. Open the shelf again and look before you walk off with it."
     : "Something went wrong where the shelf is kept, so we don't know what's on it. Try again in a minute. If it stays like this, tell whoever runs the shelf.",
 })}

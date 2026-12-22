@@ -3,8 +3,9 @@
 export type Person = { id: string; name: string };
 export type Tool = { id: string; version: number; name: string; borrowedBy: string | null; since: string | null };
 
-// `changed`: somebody saved in between. `gone`: it's been deleted. `refused`: anything else, in sallimmang's words.
-export type Saved = { ok: true } | { ok: false; why: 'changed' | 'gone' | 'refused'; message: string };
+// `changed`: somebody saved in between. `gone`: it's been deleted. `not allowed`: the token can't change anything. `refused`: anything
+// else, in sallimmang's words. Nothing was saved in any of them.
+export type Saved = { ok: true } | { ok: false; why: 'changed' | 'gone' | 'not allowed' | 'refused'; message: string };
 
 type Entry = { id: string; version: number; data: Record<string, unknown> };
 
@@ -56,6 +57,7 @@ export class Sallimmang {
     const message = messageIn(body);
     if (status === 409) return { ok: false, why: 'changed', message };
     if (status === 404) return { ok: false, why: 'gone', message };
+    if (status === 401 || status === 403) return { ok: false, why: 'not allowed', message };
     if (status === 422) return { ok: false, why: 'refused', message };
     throw new Unusable(`sallimmang answered ${status}: ${message}`);
   }

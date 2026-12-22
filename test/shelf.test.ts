@@ -122,12 +122,31 @@ test('when sallimmang is away or says no, the page says so and is never an empty
     assert.equal(logged.at(-1), `sallimmang answered ${status}: Broken.`);
   }
   state.status = 0;
-  state.beforePatch = () => (state.status = 500);
-  stopFake();
+  // It stops while the change is on its way: nobody knows.
+  state.beforePatch = stopFake;
   const lost = await press('/take', { tool: 'drill', version: '1' }, 'ana');
   assert.equal(lost.status, 502);
   assert.match(alertIn(lost.body)!, /we don&#39;t know if that went through/);
   assert.match(logged.at(-1)!, /^no answer from /);
+  // It was stopped already: nothing was sent, and the page says so.
+  for (const [path, words] of [['/take', 'Not taken'], ['/bring-back', 'Not brought back']] as const) {
+    const never = await press(path, { tool: 'drill', version: '1' }, 'ana');
+    assert.equal(never.status, 502);
+    assert.ok(alertIn(never.body)!.startsWith(`${words}: something went wrong where the shelf is kept.`), never.body);
+    assert.match(logged.at(-1)!, /^no answer from /);
+  }
+});
+
+test('a token that only reads: not taken, and the terminal says why', async (t) => {
+  const { add, press, state, logged } = await setUp(t);
+  add('person', 'ana', { name: 'Ana' });
+  const drill = add('tool', 'drill', { name: 'Drill' });
+  state.patchStatus = 403;
+  const refused = await press('/take', { tool: 'drill', version: '1' }, 'ana');
+  assert.equal(refused.status, 409);
+  assert.equal(alertIn(refused.body), 'Not taken: the shelf isn&#39;t allowed to change anything. Tell whoever runs it.');
+  assert.equal(drill.data.borrowed_by, null);
+  assert.equal(logged.at(-1), "sallimmang doesn't let this token change anything: Broken.");
 });
 
 test('a field taken off the Tool type is not a shelf with everything on it', async (t) => {
