@@ -20,6 +20,17 @@ test('the shelf says what is there, who has the rest and since when, by name', a
   assert.match((await see('/', 'ana')).body, /You have it, since 20 December/);
 });
 
+test('what is out is set apart, and what you have from what somebody else has', async (t) => {
+  const { add, see } = await setUp(t);
+  add('person', 'ana', { name: 'Ana' });
+  add('tool', 'axe', { name: 'Axe' });
+  add('tool', 'drill', { name: 'Drill', borrowed_by: 'ana' });
+  add('tool', 'saw', { name: 'Saw', borrowed_by: 'somebody-else' });
+  const { body } = await see('/', 'ana');
+  const rows = [...body.matchAll(/<li(?: class="([^"]*)")?>\n<div><strong>(\w+)</g)].map((row) => `${row[2]}: ${row[1] ?? ''}`);
+  assert.deepEqual(rows, ['Axe: ', 'Drill: out mine', 'Saw: out']);
+});
+
 test('everything is read, not only the first page', async (t) => {
   const { add, see } = await setUp(t, { pageSize: 2 });
   for (let i = 1; i <= 5; i++) add('tool', `t${i}`, { name: `Tool ${i}` });
