@@ -39,4 +39,5 @@ one refusal where you look again instead of giving up.
 ## Expected it, didn't need it
 
 - "Only the free ones" can't be asked, there's no filter for nothing in a field. The page shows them all, so it never came up.
-- A page in the browser can't call the API itself. With a token that opens everything I wouldn't want it to.
+- A page in the browser couldn't call the API itself, and with a token that opens everything I didn't want it to. Since
+  geumul/sallimmang#122 it can, but only read. We write, so nothing changes here.
