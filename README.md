@@ -70,3 +70,7 @@ If the page says it can't get the shelf, the last line in the terminal says why.
 That's what this was built to find out. It's in [HOLES.md](HOLES.md).
 
 Built by [geumul](https://github.com/geumul/byeori).
+
+## License
+
+[MIT](LICENSE).

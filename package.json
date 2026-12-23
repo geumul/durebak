@@ -2,6 +2,7 @@
   "name": "durebak",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "A shelf of shared tools: who has what, kept in sallimmang",
   "type": "module",
   "engines": {
